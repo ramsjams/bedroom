@@ -19,7 +19,6 @@
     const t = document.createElement('div'); t.className = 'tape';
     t.style.cssText = `--y:${y}%;--r:${r}deg;--s:${sc};--d:${d}s;--sw:${sw}s;--from:${dir * 120}%;--sk:${dir * 1.6}deg;--lit:${lit};--st:${Math.round(sw * 14)}`;
     const st = document.createElement('div'); st.className = 'tape__strip';
-    for (let i = 0; i < 14; i++) { const x = document.createElement('span'); x.textContent = ig ? 'FIND MORE ON OUR INSTAGRAM  @BEDROOMMEDIA_' : 'UNDER CONSTRUCTION'; st.appendChild(x); }
     t.appendChild(st); tapeField.appendChild(t);
   });
   const items = [...document.querySelectorAll('#wheel .item')];

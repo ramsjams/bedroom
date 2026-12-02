@@ -22,11 +22,9 @@ window.BP_NAV = {
     { key: 'merch',    label: 'Merch',    href: 'merch.html' },
     { key: 'cart',     label: 'Cart',     href: 'cart.html' },
   ],
-  media: [
-    { key: 'blogs',    label: 'Blogs',    href: '#blogs' },
+  media: [   /* Blogs and Team are hidden until those pages exist */
     { key: 'merch',    label: 'Merch',    href: 'merch.html' },
     { key: 'home',     label: 'Home',     href: 'index.html#media' },
-    { key: 'team',     label: 'Team',     href: '#media-team' },
     { key: 'contact',  label: 'Contact',  href: 'contact.html' },
   ],
 };

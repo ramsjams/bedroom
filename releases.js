@@ -17,6 +17,8 @@
   };
   const ORDER = ['pushfm', 'spotify', 'apple', 'deezer', 'youtube'];
 
+  const hint = $('hint'); let learned = false; try { learned = !!localStorage.getItem('bp-rel-open'); } catch (e) {}
+  const setHint = () => { if (hint) hint.textContent = (current + 1) + ' / ' + n + (learned ? '' : '  ·  TAP THE COVER FOR LINKS'); };
   let current = Math.max(0, DATA.findIndex(d => d.start));
   const h = parseInt(location.hash.slice(1), 10); if (h >= 1 && h <= n) current = h - 1;
 
@@ -57,6 +59,7 @@
   let cardTimer;
   function setOpen(v, then) {
     open = v; clearTimeout(cardTimer);
+    if (v && !learned) { learned = true; try { localStorage.setItem('bp-rel-open', '1'); } catch (e) {} setHint(); }
     if (v) { fillCard(); card.inert = false; card.classList.add('open'); }
     else { card.classList.remove('open'); card.inert = true; }
     if (then) cardTimer = setTimeout(then, reduce ? 0 : 520);
@@ -81,7 +84,7 @@
     };
     if (first || reduce) swap(); else { titleEl.classList.add('out'); setTimeout(swap, 140); }
     live.textContent = `${d.artist} - ${d.title}`;
-    history.replaceState(null, '', '#' + (current + 1));
+    history.replaceState(null, '', '#' + (current + 1)); setHint();
   }
   function go(step) {
     const run = () => { current = ((current + step) % n + n) % n; render(false); };
