@@ -7,6 +7,9 @@
   --font: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
   --nav-h: clamp(32px, 3.7vw, 54px);        /* visual height of the nav row */
   --pad: clamp(14px, 2.6vw, 52px);
+  /* black that eases out smoothly (no visible "edge" where a straight linear fade ends) */
+  --fade-black: linear-gradient(#000 0%, rgba(0,0,0,.92) 12%, rgba(0,0,0,.78) 25%, rgba(0,0,0,.6) 38%, rgba(0,0,0,.42) 50%, rgba(0,0,0,.26) 62%, rgba(0,0,0,.14) 74%, rgba(0,0,0,.06) 86%, rgba(0,0,0,0) 100%);
+  --fade-top-h: calc(var(--nav-h) + clamp(90px, 18vh, 240px));   /* one height for every top fade, so photo and panel line up */
 }
 
 /* these pages scroll (the landing page doesn't) */
@@ -16,16 +19,19 @@ html.sub body { display: block; font-family: var(--font); color: var(--ink); }
 /* nav sits on top of the pictures with a black fade behind it */
 html.sub .nav {
   position: fixed; top: 0; left: 0; right: 0; z-index: 20;
-  padding-bottom: clamp(14px, 2.4vw, 40px);
-  background: linear-gradient(#000 0%, #000 68%, rgba(0,0,0,0) 100%);
+  padding-bottom: clamp(26px, 4vw, 70px);
+  background: linear-gradient(#000 0%, #000 34%, rgba(0,0,0,.85) 45%, rgba(0,0,0,.64) 55%, rgba(0,0,0,.44) 64%, rgba(0,0,0,.27) 73%, rgba(0,0,0,.14) 82%, rgba(0,0,0,.05) 91%, rgba(0,0,0,0) 100%);
 }
 
 /* back arrow (same arrow PNG, mirrored) */
 .back {
   position: fixed; z-index: 21;
   left: clamp(8px, 1.5vw, 30px); top: clamp(8px, 1.6vw, 24px);   /* sits in the navbar row */
-  display: grid; place-items: center; padding: .75em .5em;
+  /* same box height as a nav label (label image + .75em above and below), arrow centred in it */
+  height: calc(clamp(9px, 1.02vw, 16px) + 1.5em); box-sizing: border-box;
+  display: grid; place-items: center; padding: 0 .5em;
 }
+@media (max-width: 700px) { .back { height: calc(clamp(9px, 2.5vw, 12px) + 1.5em); } }
 .back img {
   display: block; height: clamp(11px, 1.2vw, 18px); width: auto; transform: scaleX(-1);
   filter: drop-shadow(0 0 5px rgba(0,0,0,.5));
@@ -74,12 +80,12 @@ html.sub .nav {
 .audio__photo { position: sticky; top: 0; height: 100vh; height: 100dvh; background: #000; overflow: hidden; }
 .audio__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
 .audio__photo::before {                          /* darken top for nav + title */
-  content: ""; position: absolute; inset: 0 0 auto 0; height: 38%;
-  background: linear-gradient(rgba(0,0,0,.75), rgba(0,0,0,0)); z-index: 1;
+  content: ""; position: absolute; inset: 0 0 auto 0; height: var(--fade-top-h);
+  background: var(--fade-black); z-index: 2;     /* above the white melt, so the top stays dark on both sides: no seam */
 }
 .audio__photo::after {                           /* photo melts into the white panel */
-  content: ""; position: absolute; inset: 0 0 0 auto; width: clamp(50px, 7vw, 140px);
-  background: linear-gradient(to right, rgba(255,255,255,0), #fff); z-index: 1;
+  content: ""; position: absolute; inset: 0 0 0 auto; width: clamp(90px, 13vw, 240px);
+  background: linear-gradient(to right, rgba(255,255,255,0), rgba(255,255,255,.08) 20%, rgba(255,255,255,.25) 40%, rgba(255,255,255,.5) 60%, rgba(255,255,255,.78) 80%, #fff); z-index: 1;
 }
 .audio__kicker {
   position: absolute; z-index: 2; left: var(--pad); top: calc(var(--nav-h) + clamp(40px, 5vw, 80px));
@@ -91,8 +97,8 @@ html.sub .nav {
   padding: calc(var(--nav-h) + clamp(60px, 11vh, 160px)) var(--pad) clamp(60px, 8vw, 140px) clamp(8px, 1.4vw, 28px);
 }
 .audio__panel::before {                          /* black at the top fading to white */
-  content: ""; position: absolute; inset: 0 0 auto 0; height: calc(var(--nav-h) + clamp(80px, 16vh, 220px));
-  background: linear-gradient(#000, rgba(0,0,0,0)); pointer-events: none;
+  content: ""; position: absolute; inset: 0 0 auto 0; height: var(--fade-top-h);
+  background: var(--fade-black); pointer-events: none;
 }
 .audio__panel > * { position: relative; }
 
@@ -147,7 +153,7 @@ a.row:hover small, a.row:focus-visible small { opacity: 1; }
 }
 .visual::before {                                /* fade behind nav + title */
   content: ""; position: absolute; inset: 0 0 auto 0; height: 42%; z-index: 8; pointer-events: none;
-  background: linear-gradient(rgba(0,0,0,.8), rgba(0,0,0,0));
+  background: var(--fade-black); opacity: .85;
 }
 .visual__title {
   position: absolute; z-index: 9; left: var(--pad); top: calc(var(--nav-h) + clamp(40px, 5vw, 80px));
@@ -170,7 +176,7 @@ a.row:hover small, a.row:focus-visible small { opacity: 1; }
 
 .paper[data-state="idle"]:hover img { transform: scale(1.04); }
 .visual:not(.is-open) .papers:hover .paper:not(:hover) img { filter: brightness(.6); }
-.paper[data-state="stack"] img { filter: brightness(.62); }
+.paper[data-state="stack"] img { filter: brightness(.62) blur(3px); transform: scale(1.08); }
 .paper[data-state="stack"]:hover img { filter: brightness(.9); }
 .paper:focus-visible { outline: 3px solid var(--ink); outline-offset: -6px; }
 
@@ -196,8 +202,8 @@ a.row:hover small, a.row:focus-visible small { opacity: 1; }
 .dossier.leaving { transform: translateX(0); visibility: visible; z-index: 6; transition: none; }
 .dossier.on      { transform: translateX(0); visibility: visible; z-index: 7; transition: transform var(--paper-t) var(--e-l); }
 .dossier::before {                               /* black melting into white under the nav */
-  content: ""; position: absolute; inset: 0 0 auto 0; height: calc(var(--nav-h) + clamp(60px, 11vh, 150px));
-  background: linear-gradient(#000, rgba(0,0,0,0)); pointer-events: none;
+  content: ""; position: absolute; inset: 0 0 auto 0; height: var(--fade-top-h);
+  background: var(--fade-black); pointer-events: none;
 }
 .dossier > * { position: relative; }
 .dossier__hero { display: none; }
@@ -375,6 +381,7 @@ html.sub:has(.releases) { overflow: hidden; height: 100%; }
 .releases__head { flex: none; height: calc(min(11.5vw, 16dvh) * 1.1); display: flex; align-items: center; gap: clamp(8px, 1.6vw, 30px); padding: 0 clamp(14px, 3.6vw, 80px); z-index: 6; --fs: 80px; }
 .releases__title {
   flex: 1; min-width: 0; margin: 0; white-space: nowrap; text-align: center; overflow: visible;
+  padding: .14em 0; will-change: opacity;   /* keep the italic overhang inside its own layer, or Safari leaves old letters on screen */
   font: 700 var(--fs)/1.08 var(--font); letter-spacing: -.055em; text-transform: uppercase; color: var(--ink);
   text-shadow: 0 1px 10px rgba(0,0,0,.22); transition: opacity .14s var(--e-s);
 }
@@ -417,9 +424,8 @@ html.sub:has(.releases) { overflow: hidden; height: 100%; }
 }
 .releases__card.open { transform: none; visibility: visible; }
 /* card open: everything but the centred cover and its card drifts out of focus */
-.releases__head { transition: filter .5s var(--e-m), opacity .5s var(--e-m); }
 .card-open .rel:not([data-pos="0"]) { filter: blur(5px) brightness(.85); }
-.card-open .releases__head { filter: blur(4px); opacity: .55; }
+.card-open .releases__title { opacity: .45; }   /* fade only: blurring big text left ghost letters in Safari */
 .releases__card h2 { margin: 0 0 auto; font: 700 clamp(14px, 1.7vw, 30px)/1 var(--font); letter-spacing: -.05em; text-transform: uppercase; }
 .releases__card h2 i { display: block; font-weight: 500; font-size: .62em; opacity: .75; margin-top: .3em; }
 .releases__links { display: flex; flex-direction: column; gap: clamp(6px, .8vw, 12px); }
@@ -581,7 +587,17 @@ html.sub:has(.shop)::-webkit-scrollbar-thumb:hover { background: #333; }
 .toast.show { translate: -50% 0; }
 .toast a { color: #000; text-decoration: underline; }
 /* releases hint / counter */
-.releases__hint { position: fixed; left: 0; right: 0; bottom: max(10px, env(safe-area-inset-bottom)); margin: 0; text-align: center; pointer-events: none; font: 500 clamp(10px, 1vw, 13px)/1 var(--font); letter-spacing: .02em; text-transform: uppercase; opacity: .6; color: var(--ink, #fff); z-index: 5; }
+.releases__hint { position: fixed; left: 0; right: 0; bottom: max(10px, env(safe-area-inset-bottom)); margin: 0; text-align: center; pointer-events: none; font: 600 clamp(11px, 1.05vw, 14px)/1 var(--font); letter-spacing: .04em; text-transform: uppercase; color: var(--ink, #fff); z-index: 5;
+  opacity: 0; animation: hintpop 4.2s var(--e-s) .7s both; }
+/* flips in like the navbar labels, flashes once, stays a moment, then fades away for good */
+@keyframes hintpop {
+  0%   { opacity: 0; transform: perspective(500px) rotateX(-90deg); }
+  12%  { opacity: 1; transform: perspective(500px) rotateX(14deg) scale(1.2); filter: brightness(1.8) drop-shadow(0 0 10px rgba(255,255,255,.8)); }
+  22%  { opacity: .85; transform: none; filter: none; }
+  80%  { opacity: .85; transform: none; }
+  100% { opacity: 0; transform: translateY(6px); }
+}
+@media (prefers-reduced-motion: reduce) { .releases__hint { animation: none; opacity: .7; } }
 /* calmer merch buttons */
 .prod__btn { font-size: clamp(12px, 1.3vw, 20px); }
 

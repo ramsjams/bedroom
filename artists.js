@@ -16,7 +16,7 @@
   const ORDER = ['apple', 'youtube', 'spotify', 'instagram'];
 
   let g = n + Math.max(0, A.findIndex(a => a.start));
-  const h = parseInt(location.hash.slice(1), 10); if (h >= 1 && h <= n) g = n + h - 1;
+  const linked = window.bpFind(A, a => a.name); if (linked >= 0) g = n + linked;   // artists.html#kvmpa
   const cur = () => ((g % n) + n) % n;
 
   const rows = [], figs = [];
@@ -49,7 +49,7 @@
   function move(d) {
     if (!d) return;
     const before = cur();
-    g = Math.max(0, Math.min(N - 1, g + d)); layout(); history.replaceState(null, '', '#' + (cur() + 1));
+    g = Math.max(0, Math.min(N - 1, g + d)); layout(); history.replaceState(null, '', '#' + window.bpSlug(A[cur()].name));
     if (cur() !== before) { bio.classList.add('out'); clearTimeout(bioTimer); reduce ? fillBio() : (bioTimer = setTimeout(fillBio, 430)); }
     clearTimeout(settle);
     if (g < 1 || g > N - 2) recentre(); else settle = setTimeout(() => { if (g < n || g >= 2 * n) recentre(); }, 800);

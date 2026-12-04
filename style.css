@@ -166,39 +166,35 @@ body { display: flex; flex-direction: column; -webkit-tap-highlight-color: trans
   .nav__link:not([data-key="home"]), .nav.flip .nav__link:not([data-key="home"]) { animation: none; }
 }
 
+/* skeleton loading: photo frames shimmer until their picture has loaded (nav.js adds .loaded) */
+:is(.tile__img, .prod__pic, .pp__pic, .rel button, .shows__photo, .artists__photo, .contact__photo, .paper, .audio__photo, .half, .about__photo):not(.loaded) {
+  background: linear-gradient(100deg, rgba(128,128,128,.14) 30%, rgba(128,128,128,.32) 50%, rgba(128,128,128,.14) 70%) 0 0 / 300% 100%;
+  animation: skel 1.2s linear infinite;
+}
+@keyframes skel { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { :is(.tile__img, .prod__pic, .pp__pic, .rel button, .shows__photo, .artists__photo, .contact__photo, .paper, .audio__photo, .half, .about__photo):not(.loaded) { animation: none; } }
+
 /* three-item navbar (shop pages): HOME left, MERCH centre, CART right */
 .nav[data-n="3"] { grid-template-columns: repeat(3, 1fr); padding-inline: clamp(14px, 4vw, 70px); }
 .nav[data-n="3"] .nav__link:first-child { justify-self: start; }
 .nav[data-n="3"] .nav__link:last-child { justify-self: end; }
 .nav__badge { position: absolute; top: -.1em; right: -.6em; min-width: 1.7em; height: 1.7em; padding: 0 .35em; box-sizing: border-box; border-radius: 99px; background: #e8201a; color: #fff; font: 700 clamp(9px, .85vw, 13px)/1.7em var(--font); text-align: center; }
 
-/* ---- landing caption, dots, intro ---- */
-.caption { position: absolute; z-index: 6; left: 50%; bottom: clamp(14px, 3.4dvh, 40px); transform: translateX(-50%); width: min(92vw, 520px); text-align: center; color: #fff; transition: opacity .2s var(--e-s); text-shadow: 0 1px 10px rgba(0,0,0,.55); }
+/* ---- landing caption (top-left, under the nav) and dots (bottom centre) ---- */
+.caption { position: absolute; z-index: 6; left: clamp(18px, 4.4vw, 70px); top: clamp(16px, 1.8vw, 32px);   /* measured from the stage, which starts under the nav: tucked right below it */ width: min(80vw, 400px); text-align: left; color: #fff; transition: opacity .2s var(--e-s); text-shadow: 0 1px 10px rgba(0,0,0,.55); }
 .caption.out { opacity: 0; }
-.caption__tag { margin: 0 0 .35em; font: 700 clamp(10px, .8vw, 12.5px)/1.1 var(--font); letter-spacing: -.04em; text-transform: uppercase; }
-.caption__desc { margin: 0 auto 1em; max-width: 34em; font: italic 400 clamp(9px, .72vw, 11px)/1.3 var(--font); letter-spacing: -.02em; opacity: .9; }
-.caption__row { display: flex; justify-content: center; align-items: center; gap: 14px; }
-.caption__enter { background: #fff; color: #000; text-shadow: none; padding: .6em 1.3em; border-radius: 99px; font: 700 clamp(9px, .76vw, 11px)/1 var(--font); letter-spacing: -.02em; text-decoration: none; transition: transform .25s var(--e-s); }
-.caption__enter:hover, .caption__enter:focus-visible { transform: scale(1.07); outline: none; }
-.caption__insta { display: grid; place-items: center; width: 2.4em; height: 2.4em; color: #fff; border: 2px solid #fff; border-radius: 50%; padding: .5em; box-sizing: border-box; font-size: clamp(8px, .68vw, 10px); transition: background .2s var(--e-s), color .2s var(--e-s); }
-.caption__insta[hidden] { display: none; }
-.caption__insta:hover, .caption__insta:focus-visible { background: #fff; color: #000; outline: none; }
-.caption__insta svg { width: 100%; height: 100%; fill: currentColor; }
-.dots { display: flex; justify-content: center; gap: 10px; margin-top: 1.1em; }
+.caption__tag { margin: 0 0 .9em; font: 700 clamp(11px, .95vw, 15px)/1.15 var(--font); letter-spacing: -.03em; }
+.caption__desc { margin: 0 0 1.1em; max-width: 30em; font: 400 clamp(10px, .85vw, 13px)/1.3 var(--font); letter-spacing: -.02em; opacity: .9; }
+.dots { position: absolute; z-index: 6; left: 0; right: 0; bottom: clamp(18px, 4dvh, 44px); display: flex; justify-content: center; gap: 12px; }
 .dots button { all: unset; cursor: pointer; width: 10px; height: 10px; border-radius: 50%; border: 2px solid #fff; box-sizing: border-box; transition: background .3s var(--e-s); }
 .dots button[aria-current="true"] { background: #fff; }
 .dots button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.intro { position: absolute; z-index: 6; left: 50%; top: 4%; transform: translateX(-50%); width: min(90vw, 560px); text-align: center; color: #fff; font: italic 400 clamp(10px, .85vw, 13px)/1.3 var(--font); letter-spacing: -.02em; text-shadow: 0 1px 8px rgba(0,0,0,.6); transition: opacity 1s var(--e-l); pointer-events: none; }
-.intro.gone { opacity: 0; }
 @media (max-width: 700px) { .caption__desc { margin-bottom: .7em; } }
 
 /* dark ink for logos on light backgrounds */
 .caption.dark { color: #111; text-shadow: 0 0 8px rgba(255,255,255,.55); }
-.caption.dark .caption__enter { background: #111; color: #fff; }
-.caption.dark .caption__insta { color: #111; border-color: #111; }
-.caption.dark .caption__insta:hover, .caption.dark .caption__insta:focus-visible { background: #111; color: #fff; }
-.caption.dark .dots button { border-color: #111; }
-.caption.dark .dots button[aria-current="true"] { background: #111; }
+.dots.dark button { border-color: #111; }
+.dots.dark button[aria-current="true"] { background: #111; }
 
 /* ===== "under construction" tapes: fill the screen while the Media logo is centred, under a flickering light ===== */
 .tape-field { position: fixed; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; opacity: 0; visibility: hidden; transition: opacity .5s var(--e-m), visibility 0s .5s; }
@@ -235,13 +231,6 @@ body { display: flex; flex-direction: column; -webkit-tap-highlight-color: trans
 @media (max-width: 700px) { .tape { left: -10%; right: -10%; --h: clamp(26px, 8vw, 44px); } }
 @media (prefers-reduced-motion: reduce) { .tape-field.on .tape, .tape-field.on .tape__strip, .tape-field.on::after { animation: none; } .tape-field.on::after { opacity: .35; } }
 
-/* Media: the ENTER button turns into a pulsing hazard-yellow "find us on Instagram" button */
-.caption.hazard .caption__enter { background: #e0a82a; color: #1a1612; animation: cta-pulse 3.4s steps(40, jump-end) infinite; }
-@keyframes cta-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(224,168,42,.45), 0 0 8px rgba(224,168,42,.25); background: #e0a82a; }
-  50%      { box-shadow: 0 0 0 8px rgba(224,168,42,0), 0 0 18px rgba(240,190,60,.55); background: #efbb3c; }
-}
-@media (prefers-reduced-motion: reduce) { .caption.hazard .caption__enter { animation: none; } }
 
 /* A very faint, soft halo on the centred logo (Productions gets its light from the hanging bulb instead) */
 .item[data-nav="records"] { --g1: rgba(70, 110, 255, .16); }
@@ -279,9 +268,6 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-event
 /* bigger invisible tap areas for the small controls */
 .dots button { position: relative; }
 .dots button::after { content: ""; position: absolute; inset: -12px -6px; }
-.caption__insta { position: relative; }
-.caption__insta::after { content: ""; position: absolute; inset: -8px; }
-@media (max-width: 700px) { .caption__insta { font-size: 13px; } }
 
 /* ===== lighter, more modern nav: smaller labels, even baseline, thin underline ===== */
 .nav { padding-top: clamp(8px, 1.6vw, 24px); }

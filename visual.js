@@ -99,6 +99,12 @@
     back.setAttribute('aria-label', sel >= 0 ? 'Back to the team' : 'Back');
   }
   addEventListener('hashchange', render);
+  // scrolling over the photos (or anywhere else) scrolls the open page, so it's clear there's more to read
+  root.addEventListener('wheel', (e) => {
+    const d = dossiers[cur];
+    if (cur < 0 || mobile.matches || d.contains(e.target)) return;
+    e.preventDefault(); d.scrollBy({ top: e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY, left: 0 });
+  }, { passive: false });
   addEventListener('keydown', e => { if (e.key === 'Escape' && cur >= 0) location.hash = ''; });
   mobile.addEventListener('change', render);
   render();

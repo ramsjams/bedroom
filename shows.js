@@ -10,7 +10,7 @@
   // ENDLESS: the list and the photos are drawn three times in a row. `g` is the position in that long strip;
   // after each move we silently jump back to the middle copy, so you can keep going in either direction forever.
   const COPIES = 3, N = n * COPIES;
-  let g = n + Math.min(n - 1, Math.max(0, parseInt(location.hash.slice(1), 10) - 1 || 0));
+  let g = n + Math.max(0, window.bpFind(SHOWS, s => s.title));   // shows.html#souha-at-b7l9-2023
   const cur = () => ((g % n) + n) % n;
   const shown = SHOWS.map(() => 0);                 // which photo of each show is showing
 
@@ -56,7 +56,7 @@
   }
   function move(d) {
     if (!d) return;
-    g = Math.max(0, Math.min(N - 1, g + d)); layout(); history.replaceState(null, '', '#' + (cur() + 1));
+    g = Math.max(0, Math.min(N - 1, g + d)); layout(); history.replaceState(null, '', '#' + window.bpSlug(SHOWS[cur()].title));
     clearTimeout(settle);
     if (g < 1 || g > N - 2) recentre(); else settle = setTimeout(() => { if (g < n || g >= 2 * n) recentre(); }, 800);
   }

@@ -43,7 +43,8 @@
   //  Chrome/Firefox/Edge : transparent .webm
   //  Safari / iPhone     : transparent .mov if you made one (make-safari-videos.sh), otherwise the
   //                        "packed" .mp4 (colour on top, matte below) which an SVG filter turns transparent.
-  const forcePacked = location.search.includes('packed') || (isWebKit && !location.search.includes('mov'));
+  // Safari tries the sharp transparent .mov first (made by make-safari-videos.sh); if it's missing it falls back to the packed .mp4
+  const forcePacked = location.search.includes('packed');
   /* Safari / iPhone: the .mp4 holds colour (top half) and a black/white matte (bottom half).
      A canvas redraws each frame with the matte used as transparency. (SVG filters on <video> are unreliable on iOS.) */
   const usePacked = (v) => {
@@ -55,7 +56,8 @@
     let dead = false;
     const draw = () => {
       if (!v.videoWidth || dead) return;
-      if (!W) { W = Math.min(720, v.videoWidth); H = Math.round(W * (v.videoHeight / 2) / v.videoWidth); cv.width = W; cv.height = H;
+      if (!W) { W = v.videoWidth;   // full source width: the old 720 px cap made the logos soft in Safari
+ H = Math.round(W * (v.videoHeight / 2) / v.videoWidth); cv.width = W; cv.height = H;
         off = document.createElement('canvas'); off.width = W; off.height = H * 2; octx = off.getContext('2d', { willReadFrequently: true }); }
       octx.drawImage(v, 0, 0, W, H * 2);
       let px; try { px = octx.getImageData(0, 0, W, H * 2).data; } catch (e) {          // file:// blocks canvas reads -> SVG-filter route
@@ -194,8 +196,8 @@
     if (Math.abs(dx) > 40) { lastSwipe = Date.now(); go(dx < 0 ? 1 : -1); }
   });
 
-  // ---- caption under the logo: what it is, ENTER, Instagram, and dots showing which of the 3 you're on
-  const capTag = document.getElementById('cap-tag'), capDesc = document.getElementById('cap-desc'), capEnter = document.getElementById('cap-enter'), capInsta = document.getElementById('cap-insta'), cap = document.getElementById('caption'), dotsEl = document.getElementById('dots');
+  // ---- caption (what the centred logo is; click the logo itself to enter) and dots showing which of the 3 you're on
+  const capTag = document.getElementById('cap-tag'), capDesc = document.getElementById('cap-desc'), cap = document.getElementById('caption'), dotsEl = document.getElementById('dots');
   const dots = items.map((el, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', el.dataset.name); b.addEventListener('click', () => goTo(i)); dotsEl.appendChild(b); return b; });
   let capTimer;
   const syncCap = () => {
@@ -203,17 +205,15 @@
     cap.classList.add('out'); clearTimeout(capTimer);
     capTimer = setTimeout(() => {
       capTag.textContent = el.dataset.name + ' \u00b7 ' + el.dataset.tag; capDesc.textContent = el.dataset.desc || '';
-      capEnter.firstChild.textContent = (el.dataset.cta || 'ENTER') + ' '; capEnter.href = el.dataset.href || '#'; if (el.hasAttribute('data-external')) { capEnter.target = '_blank'; capEnter.rel = 'noopener'; } else { capEnter.removeAttribute('target'); }
-      capInsta.href = el.dataset.insta || '#'; capInsta.hidden = el.hasAttribute('data-external');
       dots.forEach((d, k) => d.setAttribute('aria-current', k === current ? 'true' : 'false'));
-      cap.classList.toggle('dark', el.dataset.ink === 'dark'); cap.classList.toggle('hazard', el.dataset.nav === 'media'); cap.classList.remove('out');
+      // (the caption stays white: it sits on the dark top of every background; only the dots switch to dark ink)
+      dotsEl.classList.toggle('dark', el.dataset.ink === 'dark'); cap.classList.remove('out');
     }, reduceMotion ? 0 : 200);
   };
-  // first visit only: nudge the arrows once the intro line has faded
+  // first visit only: nudge the arrows once, a moment after the page opens
   { let seen = false; try { seen = localStorage.getItem('bp-nudged'); } catch (e) {}
     if (!seen) setTimeout(() => { const a = document.getElementById('next'), b = document.getElementById('prev'); a.classList.add('nudge--next'); b.classList.add('nudge--prev');
-      try { localStorage.setItem('bp-nudged', '1'); } catch (e) {} }, 5200); }
-  const intro = document.getElementById('intro'); setTimeout(() => intro.classList.add('gone'), 4500);
+      try { localStorage.setItem('bp-nudged', '1'); } catch (e) {} }, 2500); }
   render(true);
   // some browsers need a nudge once the centre video is ready
   videos.get(items[current]).addEventListener('canplay', () => render(), { once: true });

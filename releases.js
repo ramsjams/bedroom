@@ -17,10 +17,9 @@
   };
   const ORDER = ['pushfm', 'spotify', 'apple', 'deezer', 'youtube'];
 
-  const hint = $('hint'); let learned = false; try { learned = !!localStorage.getItem('bp-rel-open'); } catch (e) {}
-  const setHint = () => { if (hint) hint.textContent = (current + 1) + ' / ' + n + (learned ? '' : '  ·  TAP THE COVER FOR LINKS'); };
-  let current = Math.max(0, DATA.findIndex(d => d.start));
-  const h = parseInt(location.hash.slice(1), 10); if (h >= 1 && h <= n) current = h - 1;
+  const hint = $('hint'); if (hint) hint.textContent = 'TAP THE COVER FOR LINKS';   // pops in once on load, then fades (CSS)
+  const linked = window.bpFind(DATA, d => d.title);                                    // releases.html#stomp-vol-1
+  let current = linked >= 0 ? linked : Math.max(0, DATA.findIndex(d => d.start));
 
   const slotOf = (i) => { let d = ((i - current) % n + n) % n; if (d > n / 2) d -= n; return d; };
   let lastSwipe = 0, open = false;
@@ -59,7 +58,6 @@
   let cardTimer;
   function setOpen(v, then) {
     open = v; clearTimeout(cardTimer);
-    if (v && !learned) { learned = true; try { localStorage.setItem('bp-rel-open', '1'); } catch (e) {} setHint(); }
     document.body.classList.toggle('card-open', v);
     if (v) { fillCard(); card.inert = false; card.classList.add('open'); }
     else { card.classList.remove('open'); card.inert = true; }
@@ -85,7 +83,7 @@
     };
     if (first || reduce) swap(); else { titleEl.classList.add('out'); setTimeout(swap, 140); }
     live.textContent = `${d.artist} - ${d.title}`;
-    history.replaceState(null, '', '#' + (current + 1)); setHint();
+    history.replaceState(null, '', '#' + window.bpSlug(d.title));
   }
   function go(step) {
     const run = () => { current = ((current + step) % n + n) % n; render(false); };

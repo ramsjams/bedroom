@@ -30,26 +30,49 @@ window.BP_NAV = {
 };
 
 /* Trackpad / mouse wheel -> one step per swipe. onStep(+1 | -1).
-   After a step, the trackpad's momentum (a stream of shrinking scroll events) is ignored.
-   A new swipe still counts when: the scrolling paused (200 ms), or the events had faded
-   and suddenly got stronger again (fingers swiping during the momentum). */
+   After a step everything is ignored for 350 ms (the rest of that swipe, including its uneven start),
+   then the trackpad's momentum (a stream of shrinking scroll events) is ignored too.
+   A new swipe counts when: the scrolling paused for 450 ms (long enough to cover the short gap some
+   browsers leave between a swipe and its momentum), or the momentum had faded below half its peak
+   and jumped back above half (fingers swiping again while it was still coasting). */
 window.bpWheel = function (onStep) {
-  let locked = false, acc = 0, t = 0, peak = 0, low = Infinity;
+  let locked = false, acc = 0, t = 0, at = 0, peak = 0, low = Infinity;
   addEventListener('wheel', (e) => {
     e.preventDefault();
-    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY, m = Math.abs(d), now = performance.now();
-    if (now - t > 200) { locked = false; acc = 0; }
+    const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;   // lines / pages -> pixels (Firefox + mouse)
+    const d = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * k, m = Math.abs(d), now = performance.now();
+    if (now - t > 450) { locked = false; acc = 0; }
     t = now;
     if (locked) {
-      if (low === Infinity && m >= peak) { peak = m; return; }     // same swipe, still speeding up
+      if (now - at < 350) { peak = Math.max(peak, m); return; }
       low = Math.min(low, m);
-      if (!(low < peak * .5 && m > low * 2 + 6)) return;           // still fading momentum
+      if (!(low < peak * .5 && m >= peak * .5)) return;
       locked = false; acc = 0;
     }
     acc += d;
-    if (Math.abs(acc) > 30) { onStep(acc > 0 ? 1 : -1); locked = true; peak = m; low = Infinity; acc = 0; }
+    if (Math.abs(acc) > 40) { onStep(acc > 0 ? 1 : -1); locked = true; at = now; peak = m; low = Infinity; acc = 0; }
   }, { passive: false });
 };
+
+/* Shareable links: an item's name as it appears in the URL, e.g. 'STOMP (VOL 1)' -> 'stomp-vol-1' */
+window.bpSlug = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+/* index of the item the URL points at: #stomp-vol-1 (its name), or an old #2 (its number); -1 if none */
+window.bpFind = (list, nameOf) => {
+  const h = decodeURIComponent(location.hash.slice(1));
+  const i = list.findIndex(x => window.bpSlug(nameOf(x)) === h);
+  if (i >= 0) return i;
+  return /^\d+$/.test(h) && +h >= 1 && +h <= list.length ? +h - 1 : -1;
+};
+
+/* Skeleton loading: photo frames shimmer (CSS in style.css) until their picture arrives.
+   'load' doesn't bubble, so listen in the capture phase; sweep() catches pictures that were already there. */
+(() => {
+  const done = (img) => { if (img.parentElement) img.parentElement.classList.add('loaded'); };
+  const on = (e) => { if (e.target.tagName === 'IMG') done(e.target); };
+  document.addEventListener('load', on, true); document.addEventListener('error', on, true);
+  const sweep = () => document.querySelectorAll('img').forEach(i => { if (i.complete) done(i); });
+  sweep(); addEventListener('DOMContentLoaded', sweep); addEventListener('load', sweep);
+})();
 
 /* fills <nav> with a set; `current` = key of the page you're on (gets the underline) */
 window.bpNav = function (nav, set, current) {
