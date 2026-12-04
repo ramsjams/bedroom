@@ -64,12 +64,7 @@
   const go = (i) => move(i - cur());
 
   // mouse wheel / trackpad: one show per gesture
-  let lock = 0, acc = 0;
-  addEventListener('wheel', (e) => {
-    e.preventDefault(); acc += e.deltaY;
-    if (Date.now() - lock < 380) { acc = 0; return; }
-    if (Math.abs(acc) > 30) { step(acc > 0 ? 1 : -1); lock = Date.now(); acc = 0; }
-  }, { passive: false });
+  window.bpWheel(step);
   addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); step(1); }
     if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); step(-1); }

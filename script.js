@@ -182,6 +182,8 @@
     if (e.key === 'Enter' && !e.target.closest('a, button')) open(items[current]);
   });
 
+  window.bpWheel(go);   // trackpad swipe / mouse wheel: one logo per swipe
+
   // swipe (touch / pen)
   let startX = null;
   const stage = document.querySelector('.stage');
@@ -231,7 +233,7 @@
     const apply = () => { window.bpNav(navEl, set, 'home'); navEl.classList.remove('swap'); };
     if (first || instant || reduceMotion) return apply();
     navEl.classList.add('swap');
-    navTimer = setTimeout(apply, 170);
+    navTimer = setTimeout(() => { navEl.classList.add('flip'); apply(); }, 220);   // .flip = the bigger pop, only for swaps (not page loads)
   }
   const syncNav = (instant) => {
     const set = items[current].dataset.nav || 'productions';

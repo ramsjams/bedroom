@@ -60,6 +60,7 @@
   function setOpen(v, then) {
     open = v; clearTimeout(cardTimer);
     if (v && !learned) { learned = true; try { localStorage.setItem('bp-rel-open', '1'); } catch (e) {} setHint(); }
+    document.body.classList.toggle('card-open', v);
     if (v) { fillCard(); card.inert = false; card.classList.add('open'); }
     else { card.classList.remove('open'); card.inert = true; }
     if (then) cardTimer = setTimeout(then, reduce ? 0 : 520);
@@ -99,12 +100,7 @@
     if (e.key === 'Escape' && open) setOpen(false);
     if (e.key === 'Enter' && !e.target.closest('a, button')) toggle();
   });
-  let lock = 0, acc = 0;
-  addEventListener('wheel', (e) => {
-    e.preventDefault(); acc += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    if (Date.now() - lock < 320) { acc = 0; return; }
-    if (Math.abs(acc) > 30) { go(acc > 0 ? 1 : -1); lock = Date.now(); acc = 0; }
-  }, { passive: false });
+  window.bpWheel(go);
   let x0 = null;
   document.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') x0 = e.clientX; });
   document.addEventListener('pointerup', (e) => {

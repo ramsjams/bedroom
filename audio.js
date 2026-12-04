@@ -2,6 +2,7 @@
 (() => {
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   const host = (url) => /spotify/.test(url) ? 'Spotify' : /youtu/.test(url) ? 'YouTube' : /instagram/.test(url) ? 'Instagram' : 'Link';
+  const show = (x) => x && !x.hide;   // hide: true in data/audio.js skips a tile, list, artist or track
 
   /* ---- tiles: two columns, each tile goes to whichever column is currently shorter ---- */
   const work = document.getElementById('work');
@@ -10,7 +11,7 @@
     work.textContent = '';
     const cols = [el('div', 'work__col'), el('div', 'work__col')];
     const heights = [0, 0];
-    window.AUDIO_TILES.forEach(t => {
+    window.AUDIO_TILES.filter(show).forEach(t => {
       const a = el(t.href ? 'a' : 'div', 'tile');
       if (t.href) { a.href = t.href; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', `${t.title} (opens ${host(t.href)})`); }
       const box = el('span', 'tile__img'); box.style.aspectRatio = `${t.w} / ${t.h}`;
@@ -29,14 +30,14 @@
 
   /* ---- lists ---- */
   const lists = document.getElementById('lists');
-  window.AUDIO_LISTS.forEach(L => {
+  window.AUDIO_LISTS.filter(show).forEach(L => {
     const sec = el('section', 'list');
     sec.appendChild(el('h2', 'display list__title', L.heading));
-    L.groups.forEach(g => {
+    L.groups.filter(show).forEach(g => {
       const grp = el('div', 'group');
       grp.appendChild(el('h3', 'group__artist', g.artist));
       const ul = el('ul');
-      g.items.forEach(it => {
+      g.items.filter(show).forEach(it => {
         const li = el('li');
         const row = el(it.href ? 'a' : 'span', 'row');
         if (it.href) { row.href = it.href; row.target = '_blank'; row.rel = 'noopener'; }

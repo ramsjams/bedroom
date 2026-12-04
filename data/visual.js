@@ -3,6 +3,16 @@
    The order here is the order of the three photos on the page (left to right).
    Tile:  title, kind (small label at the right), img + w/h (its pixel size),
           href (leave '' if it shouldn't be clickable), video: true shows a play icon.
+
+   HOW TO EDIT
+   - Remove something: delete its { ... } block (and the comma after it).
+   - Add something: copy a block of the same kind, paste it next to it, change the text.
+     A new section:  { heading: 'Title', tiles: [ ...tiles... ] },   (heading is optional)
+     A new link:     { text: 'Instagram @name', href: 'https://...' },
+   - Hide without deleting: add  hide: true  inside the block. Works on a person,
+     a section, a tile or a link, e.g.  { hide: true, heading: 'Photoshoots', tiles: [...] }
+     or  { ...video('map'), hide: true }  for a tile made with video() / photo().
+     Remove  hide: true  to show it again.
    ===================================================================== */
 const yt = (id) => `https://youtu.be/${id}`;
 const V = 'assets/visual/';

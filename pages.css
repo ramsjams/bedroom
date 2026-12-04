@@ -23,11 +23,11 @@ html.sub .nav {
 /* back arrow (same arrow PNG, mirrored) */
 .back {
   position: fixed; z-index: 21;
-  left: clamp(8px, 1.5vw, 30px); top: calc(var(--nav-h) + clamp(6px, 1vw, 14px));
-  display: grid; place-items: center; padding: 8px;
+  left: clamp(8px, 1.5vw, 30px); top: clamp(8px, 1.6vw, 24px);   /* sits in the navbar row */
+  display: grid; place-items: center; padding: .75em .5em;
 }
 .back img {
-  display: block; height: clamp(22px, 2.6vw, 42px); width: auto; transform: scaleX(-1);
+  display: block; height: clamp(11px, 1.2vw, 18px); width: auto; transform: scaleX(-1);
   filter: drop-shadow(0 0 5px rgba(0,0,0,.5));
   transition: transform .3s var(--e-s);
 }
@@ -416,6 +416,10 @@ html.sub:has(.releases) { overflow: hidden; height: 100%; }
   transform: translateX(-104%); transition: transform .5s var(--e-m); pointer-events: auto; visibility: hidden;
 }
 .releases__card.open { transform: none; visibility: visible; }
+/* card open: everything but the centred cover and its card drifts out of focus */
+.releases__head { transition: filter .5s var(--e-m), opacity .5s var(--e-m); }
+.card-open .rel:not([data-pos="0"]) { filter: blur(5px) brightness(.85); }
+.card-open .releases__head { filter: blur(4px); opacity: .55; }
 .releases__card h2 { margin: 0 0 auto; font: 700 clamp(14px, 1.7vw, 30px)/1 var(--font); letter-spacing: -.05em; text-transform: uppercase; }
 .releases__card h2 i { display: block; font-weight: 500; font-size: .62em; opacity: .75; margin-top: .3em; }
 .releases__links { display: flex; flex-direction: column; gap: clamp(6px, .8vw, 12px); }

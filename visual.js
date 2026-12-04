@@ -3,7 +3,11 @@
    and its white page slides in from the right. Click an edge to swap. The URL hash
    (#hedi, #slim, #sayfallah) tracks which one is open, so Back / refresh work. */
 (() => {
-  const TEAM = window.VISUAL_TEAM;
+  // drop anything marked hide: true in data/visual.js (people, sections, tiles, links)
+  const show = (x) => x && !x.hide;
+  const TEAM = window.VISUAL_TEAM.filter(show).map(m => ({ ...m,
+    links: (m.links || []).filter(show),
+    sections: (m.sections || []).filter(show).map(s => ({ ...s, tiles: (s.tiles || []).filter(show) })) }));
   const root = document.getElementById('visual');
   const papersEl = document.getElementById('papers');
   const dossiersEl = document.getElementById('dossiers');

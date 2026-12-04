@@ -80,9 +80,18 @@ body { display: flex; flex-direction: column; -webkit-tap-highlight-color: trans
 .nav__link[aria-current="page"] { opacity: 1; transform: scale(1.12); }
 .nav__link[aria-current="page"]::after { transform: scaleX(1); }
 
-.nav__link:not([data-key="home"]) { animation: navin .35s var(--e-s) both; }
-.nav.swap .nav__link:not([data-key="home"]) { opacity: 0; transition: opacity .16s var(--e-s); animation: none; }
-@keyframes navin { from { opacity: 0; transform: translateY(-4px); } }
+/* Rubik's-cube swap: each label rolls over on its X axis, rippling out from HOME (--i = distance, set in nav.js) */
+.nav { perspective: 600px; }
+.nav__link:not([data-key="home"]) { animation: navin .45s var(--e-s) calc(var(--i, 0) * 70ms) both; }
+.nav.swap .nav__link:not([data-key="home"]) { opacity: 0; transform: rotateX(90deg); transition: transform .2s ease-in, opacity .2s ease-in; animation: none; }
+@keyframes navin { from { opacity: 0; transform: rotateX(-90deg); } }
+/* on a logo switch the new labels overshoot, grow and flash once, so the change is hard to miss */
+.nav.flip .nav__link:not([data-key="home"]) { animation: navpop .75s var(--e-s) calc(var(--i, 0) * 90ms) both; }
+@keyframes navpop {
+  0%   { opacity: 0; transform: rotateX(-90deg); }
+  55%  { opacity: 1; transform: rotateX(14deg) scale(1.22); filter: brightness(1.8) drop-shadow(0 0 10px rgba(255,255,255,.8)); }
+  100% { transform: none; filter: none; }
+}
 
 .nav__link:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 
@@ -154,6 +163,7 @@ body { display: flex; flex-direction: column; -webkit-tap-highlight-color: trans
 @media (prefers-reduced-motion: reduce) {
   :root { --dur: .01s; }
   .nav__link, .nav__link::after, .arrow img { transition: none; }
+  .nav__link:not([data-key="home"]), .nav.flip .nav__link:not([data-key="home"]) { animation: none; }
 }
 
 /* three-item navbar (shop pages): HOME left, MERCH centre, CART right */
@@ -165,12 +175,12 @@ body { display: flex; flex-direction: column; -webkit-tap-highlight-color: trans
 /* ---- landing caption, dots, intro ---- */
 .caption { position: absolute; z-index: 6; left: 50%; bottom: clamp(14px, 3.4dvh, 40px); transform: translateX(-50%); width: min(92vw, 520px); text-align: center; color: #fff; transition: opacity .2s var(--e-s); text-shadow: 0 1px 10px rgba(0,0,0,.55); }
 .caption.out { opacity: 0; }
-.caption__tag { margin: 0 0 .35em; font: 700 clamp(11px, .95vw, 15px)/1.1 var(--font); letter-spacing: -.04em; text-transform: uppercase; }
-.caption__desc { margin: 0 auto 1em; max-width: 34em; font: italic 400 clamp(10px, .85vw, 13px)/1.3 var(--font); letter-spacing: -.02em; opacity: .9; }
+.caption__tag { margin: 0 0 .35em; font: 700 clamp(10px, .8vw, 12.5px)/1.1 var(--font); letter-spacing: -.04em; text-transform: uppercase; }
+.caption__desc { margin: 0 auto 1em; max-width: 34em; font: italic 400 clamp(9px, .72vw, 11px)/1.3 var(--font); letter-spacing: -.02em; opacity: .9; }
 .caption__row { display: flex; justify-content: center; align-items: center; gap: 14px; }
-.caption__enter { background: #fff; color: #000; text-shadow: none; padding: .6em 1.3em; border-radius: 99px; font: 700 clamp(10px, .9vw, 13px)/1 var(--font); letter-spacing: -.02em; text-decoration: none; transition: transform .25s var(--e-s); }
+.caption__enter { background: #fff; color: #000; text-shadow: none; padding: .6em 1.3em; border-radius: 99px; font: 700 clamp(9px, .76vw, 11px)/1 var(--font); letter-spacing: -.02em; text-decoration: none; transition: transform .25s var(--e-s); }
 .caption__enter:hover, .caption__enter:focus-visible { transform: scale(1.07); outline: none; }
-.caption__insta { display: grid; place-items: center; width: 2.4em; height: 2.4em; color: #fff; border: 2px solid #fff; border-radius: 50%; padding: .5em; box-sizing: border-box; font-size: clamp(9px, .8vw, 12px); transition: background .2s var(--e-s), color .2s var(--e-s); }
+.caption__insta { display: grid; place-items: center; width: 2.4em; height: 2.4em; color: #fff; border: 2px solid #fff; border-radius: 50%; padding: .5em; box-sizing: border-box; font-size: clamp(8px, .68vw, 10px); transition: background .2s var(--e-s), color .2s var(--e-s); }
 .caption__insta[hidden] { display: none; }
 .caption__insta:hover, .caption__insta:focus-visible { background: #fff; color: #000; outline: none; }
 .caption__insta svg { width: 100%; height: 100%; fill: currentColor; }

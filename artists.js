@@ -58,8 +58,7 @@
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); move(1); }
     if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
   });
-  let lock = 0, acc = 0;
-  addEventListener('wheel', (e) => { e.preventDefault(); acc += e.deltaY; if (Date.now() - lock < 380) { acc = 0; return; } if (Math.abs(acc) > 30) { move(acc > 0 ? 1 : -1); lock = Date.now(); acc = 0; } }, { passive: false });
+  window.bpWheel(move);
   let y0 = null;
   document.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') y0 = e.clientY; });
   document.addEventListener('pointerup', (e) => { if (y0 === null) return; const dy = e.clientY - y0; y0 = null; if (Math.abs(dy) > 40) move(dy < 0 ? 1 : -1); });

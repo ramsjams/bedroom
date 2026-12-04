@@ -1,6 +1,15 @@
 /* =====================================================================
    AUDIO TEAM CONTENT  – edit this file to add / change work.
    Links were cleaned of share-tracking junk (?si=..., utm_...).
+
+   HOW TO EDIT
+   - Remove something: delete its { ... } block (and the comma after it).
+   - Add something: copy a block of the same kind, paste it next to it, change the text.
+     A new list (e.g. "Sound design"):  { heading: 'Sound design', groups: [ ...artists... ] },
+     A new artist in a list:            { artist: 'Name', items: [ { t: 'Track', href: '...' } ] },
+   - Hide without deleting: add  hide: true  inside the block. Works on a tile, a whole
+     list, an artist or a single track, e.g.  { t: 'Barari', hide: true, href: ... }
+     Remove  hide: true  to show it again.
    ===================================================================== */
 
 /* Portfolio tiles. img = picture, w/h = its pixel size (used to lay out the columns).
