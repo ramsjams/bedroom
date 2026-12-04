@@ -155,10 +155,13 @@
      If the sheet can't be reached, or has no items yet, the list in data/merch.js is used instead. */
   const fallback = () => { try { const c = JSON.parse(localStorage.getItem('bp-catalog')); if (Array.isArray(c) && c.length) return c; } catch (e) {} return window.MERCH; };
   if (!window.ORDER_ENDPOINT) { start(window.MERCH); return; }
-  const wait = new Promise(r => setTimeout(() => r(null), 3500));
   const get = fetch(window.ORDER_ENDPOINT + (window.ORDER_ENDPOINT.indexOf('?') < 0 ? '?' : '&') + 'action=catalog').then(r => r.json()).then(j => (j && j.ok && Array.isArray(j.items) && j.items.length) ? j.items : null).catch(() => null);
+  const remember = (list) => { if (list) try { localStorage.setItem('bp-catalog', JSON.stringify(list)); } catch (e) {} return list; };
+  // Repeat visits: show the saved catalog at once and refresh it for next time (the sheet re-checks prices on order anyway).
+  if (fallback() !== window.MERCH) { start(window.MERCH = fallback()); get.then(remember); return; }
+  const wait = new Promise(r => setTimeout(() => r(null), 3500));
   Promise.race([get, wait]).then(list => {
-    if (list) { try { localStorage.setItem('bp-catalog', JSON.stringify(list)); } catch (e) {} window.MERCH = list; start(list); }
+    if (remember(list)) { window.MERCH = list; start(list); }
     else start(fallback());
   });
 })();
