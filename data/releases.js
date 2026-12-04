@@ -1,4 +1,6 @@
 /* =====================================================================
+   ONCE THIS SECTION IS SAVED FROM admin.html, the website uses that saved version and ignores this file.
+   Then edit it on the admin page instead. (Until then, and if the sheet is unreachable, this file is used.)
    RELEASES (Bedroom Records) – edit this file.
    Order = order on the endless wheel. `start: true` = the one in the centre on load.
    links = the buttons on the card that slides out when you click the cover.

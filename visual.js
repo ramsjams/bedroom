@@ -2,7 +2,7 @@
    Click one -> it slides over the others (which stay stacked as slim edges on the left)
    and its white page slides in from the right. Click an edge to swap. The URL hash
    (#hedi, #slim, #sayfallah) tracks which one is open, so Back / refresh work. */
-(() => {
+window.bpContent(['VISUAL_TEAM'], () => {   // waits for the content edited on admin.html (see nav.js)
   // drop anything marked hide: true in data/visual.js (people, sections, tiles, links)
   const show = (x) => x && !x.hide;
   const TEAM = window.VISUAL_TEAM.filter(show).map(m => ({ ...m,
@@ -108,4 +108,4 @@
   addEventListener('keydown', e => { if (e.key === 'Escape' && cur >= 0) location.hash = ''; });
   mobile.addEventListener('change', render);
   render();
-})();
+});

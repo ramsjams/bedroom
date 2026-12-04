@@ -1,6 +1,6 @@
 /* Artists: names on the left, photos in the middle, bio + links on the right. Endless (same trick as Shows):
    the list is drawn three times and we silently jump back to the middle copy after each move. */
-(() => {
+window.bpContent(['ARTISTS'], () => {   // waits for the content edited on admin.html (see nav.js)
   const A = window.ARTISTS, n = A.length, COPIES = 3, N = n * COPIES;
   const $ = (id) => document.getElementById(id);
   const list = $('list'), listwrap = $('listwrap'), track = $('track'), stage = $('stage'), bio = $('bio'), bioText = $('bio-text'), links = $('links');
@@ -66,4 +66,4 @@
   document.documentElement.classList.add('no-anim'); fillBio(); layout();
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('no-anim')));
   addEventListener('resize', layout); addEventListener('load', layout);
-})();
+});

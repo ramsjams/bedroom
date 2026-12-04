@@ -1,4 +1,6 @@
 /* =====================================================================
+   ONCE THIS SECTION IS SAVED FROM admin.html, the website uses that saved version and ignores this file.
+   Then edit it on the admin page instead. (Until then, and if the sheet is unreachable, this file is used.)
    VISUAL TEAM CONTENT – edit this file to change names, bios and work.
    The order here is the order of the three photos on the page (left to right).
    Tile:  title, kind (small label at the right), img + w/h (its pixel size),

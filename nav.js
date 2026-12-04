@@ -64,6 +64,27 @@ window.bpFind = (list, nameOf) => {
   return /^\d+$/.test(h) && +h >= 1 && +h <= list.length ? +h - 1 : -1;
 };
 
+/* Content edited on admin.html lives in the Google Sheet. bpContent(['RELEASES'], draw) swaps it in for the
+   data/*.js version, then calls draw. Repeat visits draw at once from the copy saved last time and refresh it for
+   next time; first visits wait for the sheet (max 3.5s). No sheet / nothing saved yet = the data/*.js files. */
+window.bpContent = (keys, draw) => {
+  const EP = window.ORDER_ENDPOINT;
+  const use = (c) => {
+    keys.forEach(k => {
+      if (c && Array.isArray(c[k]) && c[k].length) window[k] = c[k];
+      window[k] = (window[k] || []).filter(x => x && !x.hide);   // "Hidden" on the admin page (or hide: true in the file)
+    });
+    draw();
+  };
+  if (!EP) return draw();
+  let saved = null; try { saved = JSON.parse(localStorage.getItem('bp-content')); } catch (e) {}
+  const get = fetch(EP + (EP.indexOf('?') < 0 ? '?' : '&') + 'action=content').then(r => r.json())
+    .then(j => { if (!j || !j.ok || !j.content) return null; try { localStorage.setItem('bp-content', JSON.stringify(j.content)); } catch (e) {} return j.content; })
+    .catch(() => null);
+  if (saved) return use(saved);
+  Promise.race([get, new Promise(r => setTimeout(r, 3500))]).then(use);
+};
+
 /* Skeleton loading: photo frames shimmer (CSS in style.css) until their picture arrives.
    'load' doesn't bubble, so listen in the capture phase; sweep() catches pictures that were already there. */
 (() => {

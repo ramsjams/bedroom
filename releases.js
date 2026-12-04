@@ -2,7 +2,7 @@
    One number, `current`, says which cover is centred; every cover's slot is worked out from it
    with modulo maths, so it loops forever in both directions.
    Click the centred cover -> a card with the listening links slides out from under it. */
-(() => {
+window.bpContent(['RELEASES'], () => {   // waits for the content edited on admin.html (see nav.js)
   const DATA = window.RELEASES, n = DATA.length;
   const $ = (id) => document.getElementById(id);
   const row = $('row'), head = $('head'), titleEl = $('title'), live = $('live'), card = $('card'), cardTitle = $('card-title'), links = $('links');
@@ -109,4 +109,4 @@
   render(true);
   addEventListener('resize', fit); addEventListener('load', fit);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-})();
+});

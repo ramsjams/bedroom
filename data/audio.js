@@ -1,4 +1,6 @@
 /* =====================================================================
+   ONCE THIS SECTION IS SAVED FROM admin.html, the website uses that saved version and ignores this file.
+   Then edit it on the admin page instead. (Until then, and if the sheet is unreachable, this file is used.)
    AUDIO TEAM CONTENT  – edit this file to add / change work.
    Links were cleaned of share-tracking junk (?si=..., utm_...).
 

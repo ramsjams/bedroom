@@ -2,6 +2,10 @@
    Every order placed on the website becomes a new row. See SETUP.md. */
 
 const SHEET_NAME   = 'Orders';
+// Only needed if this script was NOT opened from the sheet (Extensions > Apps Script). Paste the sheet's ID:
+// the long part of its URL between /d/ and /edit, e.g. docs.google.com/spreadsheets/d/THIS_PART/edit
+const SHEET_ID = '1llmzXYKv5081foLpDXHUuB6Sg2JB17FHqGO9G3Ip15E';
+const book_ = () => SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
 const NTFY_TOPIC = '';            // optional: phone push via the free ntfy app - put a long random topic name here, e.g. 'bedroom-orders-x7k2q9'
 const NOTIFY_EMAIL = '';          // optional: put an email here to get a message for every new order
 const HEADERS = ['Time', 'Order #', 'Name', 'Phone / WhatsApp', 'Instagram', 'Address / city', 'Notes', 'Items', 'Total (TND)', 'Status'];
@@ -31,7 +35,7 @@ function doPost(e) {
     if (d.website) return reply({ ok: true });                       // hidden spam-trap field was filled in: ignore
     if (!d.name || !d.phone || !d.items || !d.items.length) return reply({ ok: false, error: 'missing fields' });
 
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = book_();
     let sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
     if (sh.getLastRow() === 0) {
       sh.appendRow(HEADERS);
@@ -83,6 +87,7 @@ function doPost(e) {
 // opening the web-app link in a browser just shows that it works
 function doGet(e) {
   if (e && e.parameter && e.parameter.action === 'catalog') return reply({ ok: true, items: readCatalog_() });
+  if (e && e.parameter && e.parameter.action === 'content') return reply({ ok: true, content: readContent_() });
   return reply({ ok: true, info: 'Bedroom order sheet is running' });
 }
 
@@ -97,7 +102,7 @@ const safeImg_ = (v) => { v = txt_(v, 400); return /^(assets\/[\w\-\/.]+|https:\
 const slug_ = (v) => txt_(v, 40).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
 function merchSheet_(create) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = book_();
   let sh = ss.getSheetByName(MERCH_SHEET);
   if (!sh && create) {
     sh = ss.insertSheet(MERCH_SHEET);
@@ -145,6 +150,60 @@ function writeCatalog_(list) {
   return rows.length;
 }
 
+/* ============================ site content (releases, artists, shows, audio + visual team) ============================
+   One row per section in the Content tab; the cell holds that section as JSON. Edit it from admin.html, not by hand. */
+const CONTENT_SHEET = 'Content';
+const CONTENT_KEYS = ['RELEASES', 'ARTISTS', 'SHOWS', 'AUDIO_TILES', 'AUDIO_LISTS', 'VISUAL_TEAM'];
+
+function contentSheet_(create) {
+  const ss = book_();
+  let sh = ss.getSheetByName(CONTENT_SHEET);
+  if (!sh && create) {
+    sh = ss.insertSheet(CONTENT_SHEET);
+    sh.appendRow(['section', 'data (edit from admin.html)']);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, 2).setFontWeight('bold').setBackground('#f2b705');
+  }
+  return sh;
+}
+
+function readContent_() {
+  const sh = contentSheet_(false), out = {};
+  if (!sh || sh.getLastRow() < 2) return out;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues().forEach(r => {
+    if (CONTENT_KEYS.indexOf(String(r[0])) < 0) return;
+    try { const v = JSON.parse(String(r[1])); if (Array.isArray(v)) out[r[0]] = v; } catch (e) {}
+  });
+  return out;
+}
+
+// keeps only plain text / numbers / yes-no in a sane shape, and blocks javascript: style links
+function tree_(v, depth) {
+  if (depth > 8) return null;
+  if (Array.isArray(v)) return v.slice(0, 300).map(x => tree_(x, depth + 1)).filter(x => x !== null);
+  if (v && typeof v === 'object') {
+    const o = {};
+    Object.keys(v).slice(0, 40).forEach(k => {
+      if (!/^[A-Za-z]\w{0,30}$/.test(k)) return;
+      const c = tree_(v[k], depth + 1); if (c !== null) o[k] = c;
+    });
+    return o;
+  }
+  if (typeof v === 'boolean') return v;
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  if (typeof v === 'string') { const s = v.trim().slice(0, 2000); return /^(javascript|data|vbscript):/i.test(s.replace(/\s/g, '')) ? '' : s; }
+  return null;
+}
+
+function writeContent_(key, data) {
+  const json = JSON.stringify(tree_(data, 0));
+  if (json.length > 49000) throw new Error('This section is too big to save (Google Sheets cells hold 50,000 characters).');
+  const sh = contentSheet_(true);
+  const keys = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(r => String(r[0])) : [];
+  const row = keys.indexOf(key) >= 0 ? keys.indexOf(key) + 2 : sh.getLastRow() + 1;
+  const r = sh.getRange(row, 1, 1, 2); r.setNumberFormat('@'); r.setValues([[key, json]]);
+}
+
 /* ============================ admin login ============================ */
 function same_(a, b) {                                         // compares without stopping at the first wrong character
   a = String(a); b = String(b);
@@ -176,6 +235,12 @@ function admin_(d) {
   if (d.action === 'save') {
     if (!Array.isArray(d.items)) return { ok: false, error: 'bad data' };
     return { ok: true, saved: writeCatalog_(d.items), items: readCatalog_() };
+  }
+  if (d.action === 'content') return { ok: true, content: readContent_() };
+  if (d.action === 'saveContent') {
+    if (CONTENT_KEYS.indexOf(d.key) < 0 || !Array.isArray(d.data)) return { ok: false, error: 'bad data' };
+    writeContent_(d.key, d.data);
+    return { ok: true, content: readContent_() };
   }
   if (d.action === 'upload') {
     const mime = String(d.mime);

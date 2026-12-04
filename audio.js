@@ -1,5 +1,5 @@
 /* Builds the portfolio on the audio page from data/audio.js */
-(() => {
+window.bpContent(['AUDIO_TILES', 'AUDIO_LISTS'], () => {   // waits for the content edited on admin.html (see nav.js)
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   const host = (url) => /spotify/.test(url) ? 'Spotify' : /youtu/.test(url) ? 'YouTube' : /instagram/.test(url) ? 'Instagram' : 'Link';
   const show = (x) => x && !x.hide;   // hide: true in data/audio.js skips a tile, list, artist or track
@@ -50,4 +50,4 @@
     });
     lists.appendChild(sec);
   });
-})();
+});

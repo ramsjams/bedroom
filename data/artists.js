@@ -1,4 +1,6 @@
 /* =====================================================================
+   ONCE THIS SECTION IS SAVED FROM admin.html, the website uses that saved version and ignores this file.
+   Then edit it on the admin page instead. (Until then, and if the sheet is unreachable, this file is used.)
    ARTISTS (Bedroom Records) – edit this file.
    Links you leave out (or '') simply don't show an icon.
    Photos marked CHECK are my guess – swap the `photo` line if one is wrong.

@@ -1,6 +1,6 @@
 /* Shows page: a list on the left and a column of photos in the middle that move together.
    Endless: mouse wheel, arrow keys, swipe, or a click on a title / neighbouring photo. */
-(() => {
+window.bpContent(['SHOWS'], () => {   // waits for the content edited on admin.html (see nav.js)
   const SHOWS = window.SHOWS, n = SHOWS.length;
   const $ = (id) => document.getElementById(id);
   const list = $('list'), listwrap = $('listwrap'), track = $('track'), stage = $('stage'), live = $('live');
@@ -80,4 +80,4 @@
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('no-anim')));
   addEventListener('resize', layout);
   addEventListener('load', layout);
-})();
+});
